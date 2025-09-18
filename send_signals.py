@@ -3,10 +3,19 @@ from telethon.errors import ChatForwardsRestrictedError
 from telethon.tl.types import MessageMediaDocument, MessageMediaPhoto, MessageEntityTextUrl
 import os
 
-api_id = int(os.environ.get("API_ID"))
-api_hash = os.environ.get("API_HASH")
-source_channel_id = int(os.environ.get("SOURCE_CHANNEL_ID"))
-target_channel_id = int(os.environ.get("TARGET_CHANNEL_ID"))
+api_id = int(os.environ.get("API_ID", "0"))
+api_hash = os.environ.get("API_HASH", "")
+source_channel_id = int(os.environ.get("SOURCE_CHANNEL_ID", "0"))
+target_channel_id = int(os.environ.get("TARGET_CHANNEL_ID", "0"))
+
+missing = []
+if not api_id: missing.append("API_ID")
+if not api_hash: missing.append("API_HASH")
+if not source_channel_id: missing.append("SOURCE_CHANNEL_ID")
+if not target_channel_id: missing.append("TARGET_CHANNEL_ID")
+
+if missing:
+    raise RuntimeError(f"Missing required environment variables: {', '.join(missing)}")
 
 client = TelegramClient("mirror_reposter", api_id, api_hash)
 
